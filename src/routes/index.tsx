@@ -53,7 +53,7 @@ function Home() {
           <h1 className="text-3xl md:text-5xl font-black leading-[1.05]">{featured.title}</h1>
           <p className="text-sm md:text-base text-muted-foreground">{featured.synopsis}</p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="neon" onClick={() => lib.continueTitle(featured)}><Play /> Continue · Ep {(lib.get(featured.id)?.progress ?? 0) + 1}</Button>
+            <Button variant="neon" onClick={() => lib.continueTitle(featured)}><Play /> Continue · {featured.kind === "anime" ? "Ep" : "Ch"} {(lib.get(featured.id)?.progress ?? 0) + 1}</Button>
             <Button variant="glass" asChild><Link to="/title/$id" params={{ id: featured.id }}><Info /> Details</Link></Button>
           </div>
         </div>
