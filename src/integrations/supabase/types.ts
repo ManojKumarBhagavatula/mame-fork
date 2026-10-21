@@ -14,7 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      library_entries: {
+        Row: {
+          favorite: boolean
+          id: string
+          kind: string
+          progress: number
+          status: string
+          title_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          favorite?: boolean
+          id?: string
+          kind: string
+          progress?: number
+          status: string
+          title_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          favorite?: boolean
+          id?: string
+          kind?: string
+          progress?: number
+          status?: string
+          title_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
