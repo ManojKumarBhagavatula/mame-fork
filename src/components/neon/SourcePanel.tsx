@@ -22,7 +22,7 @@ export function SourcePanel({ title }: { title: Title }) {
             <Icon className="mx-auto h-10 w-10 text-primary" />
             <h1 className="text-xl font-bold">No licensed {title.kind === "anime" ? "stream" : "chapters"} connected</h1>
             <p className="text-sm text-muted-foreground">
-              NEONVERSE doesn't host or embed media. {verb} on an official service, then log your progress here.
+              MAME doesn't host or embed media. {verb} on an official service, then log your progress here.
             </p>
           </div>
         </div>

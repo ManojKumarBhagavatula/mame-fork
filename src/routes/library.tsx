@@ -14,9 +14,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const Route = createFileRoute("/library")({
   head: () => ({
     meta: [
-      { title: "My Library — NEONVERSE" },
+      { title: "My Library — MAME" },
       { name: "description", content: "Your anime watchlist and manga reading list with progress." },
-      { property: "og:title", content: "My Library — NEONVERSE" },
+      { property: "og:title", content: "My Library — MAME" },
       { property: "og:description", content: "Your anime watchlist and manga reading list with progress." },
     ],
   }),

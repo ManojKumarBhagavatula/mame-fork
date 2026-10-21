@@ -11,10 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export const Route = createFileRoute("/community")({
   head: () => ({
     meta: [
-      { title: "Community — NEONVERSE" },
-      { name: "description", content: "Reviews, ratings and activity from the NEONVERSE community (demo preview)." },
-      { property: "og:title", content: "Community — NEONVERSE" },
-      { property: "og:description", content: "Reviews, ratings and activity from the NEONVERSE community (demo preview)." },
+      { title: "Community — MAME" },
+      { name: "description", content: "Reviews, ratings and activity from the MAME community (demo preview)." },
+      { property: "og:title", content: "Community — MAME" },
+      { property: "og:description", content: "Reviews, ratings and activity from the MAME community (demo preview)." },
     ],
   }),
   component: Community,

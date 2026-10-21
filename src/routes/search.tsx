@@ -23,9 +23,9 @@ export const Route = createFileRoute("/search")({
   }),
   head: () => ({
     meta: [
-      { title: "Search anime & manga — NEONVERSE" },
+      { title: "Search anime & manga — MAME" },
       { name: "description", content: "Search and filter anime and manga by genre, status and format." },
-      { property: "og:title", content: "Search anime & manga — NEONVERSE" },
+      { property: "og:title", content: "Search anime & manga — MAME" },
       { property: "og:description", content: "Search and filter anime and manga by genre, status and format." },
     ],
   }),

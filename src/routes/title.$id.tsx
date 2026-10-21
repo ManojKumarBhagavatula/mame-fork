@@ -18,12 +18,12 @@ export const Route = createFileRoute("/title/$id")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.title} — NEONVERSE` },
+          { title: `${loaderData.title} — MAME` },
           { name: "description", content: loaderData.synopsis },
-          { property: "og:title", content: `${loaderData.title} — NEONVERSE` },
+          { property: "og:title", content: `${loaderData.title} — MAME` },
           { property: "og:description", content: loaderData.synopsis },
         ]
-      : [{ title: "Unavailable — NEONVERSE" }, { name: "robots", content: "noindex" }],
+      : [{ title: "Unavailable — MAME" }, { name: "robots", content: "noindex" }],
   }),
   component: Details,
 });

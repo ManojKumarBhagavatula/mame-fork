@@ -1,4 +1,4 @@
-# NEONVERSE
+# MAME
 
 Anime & manga discovery, library and progress tracking. TanStack Start + React + Tailwind v4 + shadcn/ui, with Lovable Cloud for auth and persistence.
 

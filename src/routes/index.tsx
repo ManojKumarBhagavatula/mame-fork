@@ -12,9 +12,9 @@ import { DemoTag } from "@/components/neon/AppShell";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "NEONVERSE — Discover & Track Anime and Manga" },
+      { title: "MAME — Discover & Track Anime and Manga" },
       { name: "description", content: "Trending anime and manga, continue where you left off, and personal recommendations." },
-      { property: "og:title", content: "NEONVERSE — Discover & Track Anime and Manga" },
+      { property: "og:title", content: "MAME — Discover & Track Anime and Manga" },
       { property: "og:description", content: "Trending anime and manga, continue where you left off, and personal recommendations." },
     ],
   }),

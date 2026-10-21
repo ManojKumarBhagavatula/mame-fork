@@ -1,0 +1,144 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useLibrary } from "@/lib/library-store";
+import { hashPin, isAllowed, type RatingLevel } from "@/lib/content-rating";
+import { DEFAULT_PREFS, PREFS_KEY, type Prefs } from "@/lib/preferences-defaults";
+import type { Title } from "@/lib/catalog";
+
+interface Ctx {
+  prefs: Prefs;
+  hydrated: boolean;
+  resolvedMode: "dark" | "light";
+  synced: boolean;
+  update: (patch: Partial<Omit<Prefs, "contentLevel" | "pinHash">>) => void;
+  /** Returns false if PIN is set and wrong. */
+  setContentLevel: (level: RatingLevel, pin?: string) => Promise<boolean>;
+  setPin: (pin: string | null, currentPin?: string) => Promise<boolean>;
+  verifyPin: (pin: string) => Promise<boolean>;
+  allowed: (t: Title) => boolean;
+  visible: <T extends Title>(list: T[]) => T[];
+}
+
+const PrefsContext = createContext<Ctx | null>(null);
+
+function applyToDocument(p: Prefs, systemDark: boolean) {
+  const d = document.documentElement;
+  const dark = p.mode === "dark" || (p.mode === "system" && systemDark);
+  d.dataset.mode = dark ? "dark" : "light";
+  d.classList.toggle("dark", dark);
+  d.dataset.accent = p.accent;
+  d.dataset.motion = p.motion;
+  return dark;
+}
+
+export function PreferencesProvider({ children }: { children: ReactNode }) {
+  const { user } = useLibrary();
+  const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
+  const [hydrated, setHydrated] = useState(false);
+  const [systemDark, setSystemDark] = useState(true);
+  const [synced, setSynced] = useState(false);
+  const skipNextUpload = useRef(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (raw) setPrefs({ ...DEFAULT_PREFS, ...JSON.parse(raw) });
+    } catch {
+      /* ignore corrupt prefs */
+    }
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    setSystemDark(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onChange);
+    setHydrated(true);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    applyToDocument(prefs, systemDark);
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  }, [prefs, systemDark, hydrated]);
+
+  // Cloud sync for signed-in users (PIN stays on this device only).
+  useEffect(() => {
+    if (!user || !hydrated) {
+      setSynced(false);
+      return;
+    }
+    supabase
+      .from("user_preferences")
+      .select("theme_mode,accent,motion,content_level,region")
+      .eq("user_id", user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (error) return;
+        setSynced(true);
+        if (data) {
+          skipNextUpload.current = true;
+          setPrefs((p) => ({
+            ...p,
+            mode: data.theme_mode as Prefs["mode"],
+            accent: data.accent as Prefs["accent"],
+            motion: data.motion as Prefs["motion"],
+            contentLevel: data.content_level as RatingLevel,
+            region: data.region as Prefs["region"],
+          }));
+        }
+      });
+  }, [user, hydrated]);
+
+  useEffect(() => {
+    if (!user || !synced) return;
+    if (skipNextUpload.current) {
+      skipNextUpload.current = false;
+      return;
+    }
+    void supabase.from("user_preferences").upsert({
+      user_id: user.id,
+      theme_mode: prefs.mode,
+      accent: prefs.accent,
+      motion: prefs.motion,
+      content_level: prefs.contentLevel,
+      region: prefs.region,
+      updated_at: new Date().toISOString(),
+    });
+  }, [prefs.mode, prefs.accent, prefs.motion, prefs.contentLevel, prefs.region, user, synced]);
+
+  const verifyPin = useCallback(async (pin: string) => !prefs.pinHash || (await hashPin(pin)) === prefs.pinHash, [prefs.pinHash]);
+
+  const value = useMemo<Ctx>(() => {
+    const allowed = (t: Title) => isAllowed(t.rating, prefs.contentLevel);
+    return {
+      prefs,
+      hydrated,
+      synced,
+      resolvedMode: prefs.mode === "dark" || (prefs.mode === "system" && systemDark) ? "dark" : "light",
+      update: (patch) => setPrefs((p) => ({ ...p, ...patch })),
+      setContentLevel: async (level, pin) => {
+        if (prefs.pinHash && !(await verifyPin(pin ?? ""))) return false;
+        setPrefs((p) => ({ ...p, contentLevel: level }));
+        return true;
+      },
+      setPin: async (pin, currentPin) => {
+        if (prefs.pinHash && !(await verifyPin(currentPin ?? ""))) return false;
+        const pinHash = pin ? await hashPin(pin) : null;
+        setPrefs((p) => ({ ...p, pinHash }));
+        toast.success(pin ? "PIN lock enabled on this device" : "PIN lock removed");
+        return true;
+      },
+      verifyPin,
+      allowed,
+      visible: (list) => list.filter(allowed),
+    };
+  }, [prefs, hydrated, systemDark, synced, verifyPin]);
+
+  return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;
+}
+
+export function usePrefs() {
+  const ctx = useContext(PrefsContext);
+  if (!ctx) throw new Error("usePrefs must be used inside PreferencesProvider");
+  return ctx;
+}

@@ -1,10 +1,10 @@
 {
-  "name": "NEONVERSE",
-  "short_name": "NEONVERSE",
+  "name": "MAME",
+  "short_name": "MAME",
   "description": "Anime & manga discovery and progress tracking",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d0f1c",
-  "theme_color": "#0d0f1c",
-  "icons": [{ "src": "/favicon.ico", "sizes": "64x64", "type": "image/x-icon" }]
+  "background_color": "#0b0d1a",
+  "theme_color": "#0b0d1a",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

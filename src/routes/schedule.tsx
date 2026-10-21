@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/schedule")({
   head: () => ({
     meta: [
-      { title: "Release Schedule — NEONVERSE" },
+      { title: "Release Schedule — MAME" },
       { name: "description", content: "Weekly anime episode and manga chapter release schedule." },
-      { property: "og:title", content: "Release Schedule — NEONVERSE" },
+      { property: "og:title", content: "Release Schedule — MAME" },
       { property: "og:description", content: "Weekly anime episode and manga chapter release schedule." },
     ],
   }),

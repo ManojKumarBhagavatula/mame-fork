@@ -17,7 +17,7 @@ function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2 font-display text-lg font-black tracking-tight">
       <span className="grid h-8 w-8 place-items-center rounded-lg bg-neon text-primary-foreground glow-cyan">N</span>
-      <span className="text-neon">NEONVERSE</span>
+      <span className="text-neon">MAME</span>
     </Link>
   );
 }

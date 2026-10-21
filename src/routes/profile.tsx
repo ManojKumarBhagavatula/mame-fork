@@ -11,9 +11,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Profile & Settings — NEONVERSE" },
+      { title: "Profile & Settings — MAME" },
       { name: "description", content: "Your account, sync status, stats and app settings." },
-      { property: "og:title", content: "Profile & Settings — NEONVERSE" },
+      { property: "og:title", content: "Profile & Settings — MAME" },
       { property: "og:description", content: "Your account, sync status, stats and app settings." },
     ],
   }),

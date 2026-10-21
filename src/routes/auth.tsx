@@ -11,9 +11,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — NEONVERSE" },
+      { title: "Sign in — MAME" },
       { name: "description", content: "Sign in to sync your anime and manga library across devices." },
-      { property: "og:title", content: "Sign in — NEONVERSE" },
+      { property: "og:title", content: "Sign in — MAME" },
       { property: "og:description", content: "Sign in to sync your anime and manga library across devices." },
     ],
   }),
