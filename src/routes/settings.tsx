@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Check, Lock, LockOpen, Monitor, Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { usePrefs } from "@/lib/preferences";
@@ -33,7 +33,7 @@ const MODES: { id: ThemeMode; label: string; icon: typeof Sun; note: string }[] 
   { id: "light", label: "Light", icon: Sun, note: "Bright surfaces" },
 ];
 
-function Choice({ selected, onClick, children, className, label }: { selected: boolean; onClick: () => void; children: React.ReactNode; className?: string; label?: string }) {
+function Choice({ selected, onClick, children, className, label }: { selected: boolean; onClick: () => void; children: ReactNode; className?: string; label?: string }) {
   return (
     <button type="button" role="radio" aria-checked={selected} aria-label={label} onClick={onClick}
       className={cn("relative rounded-xl border bg-card/70 p-4 text-left transition hover:border-primary/60 aria-checked:border-primary aria-checked:glow-cyan", className)}>
@@ -48,7 +48,8 @@ function SettingsPage() {
   const { user } = useLibrary();
   const { prefs } = p;
   const [unlockPin, setUnlockPin] = useState("");
-  const [unlocked, setUnlocked] = useState(false);
+  const [verifiedPin, setVerifiedPin] = useState<string | null>(null);
+  const unlocked = verifiedPin !== null;
   const [newPin, setNewPin] = useState("");
   const [curPin, setCurPin] = useState("");
   const locked = !!prefs.pinHash && !unlocked;
@@ -56,17 +57,15 @@ function SettingsPage() {
   const unlock = async (e: FormEvent) => {
     e.preventDefault();
     if (await p.verifyPin(unlockPin)) {
-      setUnlocked(true);
+      setVerifiedPin(unlockPin);
       setUnlockPin("");
       toast.success("Content settings unlocked");
     } else toast.error("Incorrect PIN");
   };
   const chooseLevel = async (l: RatingLevel) => {
     if (locked) return;
-    const ok = await p.setContentLevel(l, unlocked ? undefined : "");
-    if (!ok && prefs.pinHash) {
-      // unlocked session: re-verify not needed; provider requires pin -> pass through verified flag
-    }
+    const ok = await p.setContentLevel(l, verifiedPin ?? "");
+    if (!ok) return void toast.error("Unlock with your PIN first");
     if (ok) toast.success(`Content filter: ${LEVEL_LABEL[l]}`);
   };
   const savePin = async (e: FormEvent) => {
@@ -76,7 +75,7 @@ function SettingsPage() {
     if (!ok) return void toast.error("Current PIN is incorrect");
     setNewPin("");
     setCurPin("");
-    setUnlocked(false);
+    setVerifiedPin(null);
   };
   const removePin = async () => {
     const ok = await p.setPin(null, curPin);
