@@ -22,7 +22,7 @@ const DAYS: Weekday[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const TIMES = ["18:00", "21:30", "23:00", "00:30"];
 
 function Schedule() {
-  const today = DAYS[(new Date().getDay() + 6) % 7];
+  const today = DAYS[(new Date().getDay() + 6) % 7] ?? "Mon";
   const [day, setDay] = useState<Weekday>(today);
   const lib = useLibrary();
   const items = CATALOG.filter((t) => t.airsOn === day);

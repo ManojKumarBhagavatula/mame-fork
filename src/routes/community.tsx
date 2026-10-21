@@ -40,7 +40,7 @@ function Community() {
   const [body, setBody] = useState("");
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (body.trim().length < 5) return toast.error("Write at least a few words");
+    if (body.trim().length < 5) { toast.error("Write at least a few words"); return; }
     setReviews((r) => [{ id: crypto.randomUUID(), user: "you", titleId, rating, body: body.trim(), mine: true }, ...r]);
     setBody("");
     toast.success("Review posted locally", { description: "Community posting isn't connected yet — only you can see this." });

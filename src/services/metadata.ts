@@ -5,11 +5,11 @@ import { CATALOG, type Kind, type Title } from "@/lib/catalog";
  * (AniList, Kitsu, MAL API, or a commercial feed) by implementing this interface.
  */
 export interface SearchQuery {
-  q?: string;
-  kind?: Kind;
-  genre?: string;
-  status?: string;
-  format?: string;
+  q?: string | undefined;
+  kind?: Kind | undefined;
+  genre?: string | undefined;
+  status?: string | undefined;
+  format?: string | undefined;
 }
 
 export interface MetadataProvider {

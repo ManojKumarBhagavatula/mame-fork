@@ -11,15 +11,15 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 
-type S = { q?: string; kind?: "anime" | "manga"; genre?: string; status?: string; format?: string };
+type S = { q?: string | undefined; kind?: "anime" | "manga" | undefined; genre?: string | undefined; status?: string | undefined; format?: string | undefined };
 
 export const Route = createFileRoute("/search")({
   validateSearch: (s: Record<string, unknown>): S => ({
-    q: typeof s.q === "string" ? s.q : undefined,
-    kind: s.kind === "anime" || s.kind === "manga" ? s.kind : undefined,
-    genre: typeof s.genre === "string" ? s.genre : undefined,
-    status: typeof s.status === "string" ? s.status : undefined,
-    format: typeof s.format === "string" ? s.format : undefined,
+    q: typeof s["q"] === "string" ? s["q"] : undefined,
+    kind: s["kind"] === "anime" || s["kind"] === "manga" ? s["kind"] : undefined,
+    genre: typeof s["genre"] === "string" ? s["genre"] : undefined,
+    status: typeof s["status"] === "string" ? s["status"] : undefined,
+    format: typeof s["format"] === "string" ? s["format"] : undefined,
   }),
   head: () => ({
     meta: [
