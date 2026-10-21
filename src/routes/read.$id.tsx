@@ -10,7 +10,7 @@ export const Route = createFileRoute("/read/$id")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData ? `Read ${loaderData.title} — NEONVERSE` : "Unavailable — NEONVERSE" },
+      { title: loaderData ? `Read ${loaderData.title} — MAME` : "Unavailable — MAME" },
       { name: "description", content: "Find official sources and track your chapter progress." },
       { property: "og:title", content: loaderData ? `Read ${loaderData.title}` : "Unavailable" },
       { property: "og:description", content: "Find official sources and track your chapter progress." },

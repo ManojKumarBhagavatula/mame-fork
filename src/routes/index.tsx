@@ -8,13 +8,15 @@ import { ProgressControl } from "@/components/neon/ProgressControl";
 import { Poster } from "@/components/neon/Poster";
 import { Button } from "@/components/ui/button";
 import { DemoTag } from "@/components/neon/AppShell";
+import { usePrefs } from "@/lib/preferences";
+import { RatingBadge } from "@/components/neon/RatingBadge";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "NEONVERSE — Discover & Track Anime and Manga" },
+      { title: "MAME — Discover & Track Anime and Manga" },
       { name: "description", content: "Trending anime and manga, continue where you left off, and personal recommendations." },
-      { property: "og:title", content: "NEONVERSE — Discover & Track Anime and Manga" },
+      { property: "og:title", content: "MAME — Discover & Track Anime and Manga" },
       { property: "og:description", content: "Trending anime and manga, continue where you left off, and personal recommendations." },
     ],
   }),
@@ -23,12 +25,15 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const lib = useLibrary();
-  const featured = CATALOG.find((t) => t.id === "frieren")!;
+  const { visible, prefs } = usePrefs();
+  const pool = visible(CATALOG);
+  const featured = pool.find((t) => t.status === "Airing") ?? [...pool].sort((a, b) => b.demoScore - a.demoScore)[0]!;
+  const hiddenCount = CATALOG.length - pool.length;
   const inProgress = Object.values(lib.entries)
     .filter((e) => e.status === "watching" || e.status === "reading")
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .map((e) => CATALOG.find((t) => t.id === e.titleId)!)
-    .filter(Boolean);
+    .filter((t) => t && pool.includes(t));
   const favGenres = new Set(
     Object.values(lib.entries).flatMap((e) => CATALOG.find((t) => t.id === e.titleId)?.genres ?? []),
   );
@@ -44,15 +49,22 @@ function Home() {
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
         <div className="relative max-w-xl space-y-4 px-6 py-16 md:px-10 md:py-24 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="flex items-center gap-2"><span className="label-mono text-primary">Featured · Now airing</span><DemoTag /></div>
+          <div className="flex items-center gap-2"><span className="label-mono text-primary">Featured</span><RatingBadge title={featured} /><DemoTag /></div>
           <h1 className="text-3xl md:text-5xl font-black leading-[1.05]">{featured.title}</h1>
           <p className="text-sm md:text-base text-muted-foreground">{featured.synopsis}</p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="neon" onClick={() => lib.continueTitle(featured)}><Play /> Continue · Ep {(lib.get(featured.id)?.progress ?? 0) + 1}</Button>
+            <Button variant="neon" onClick={() => lib.continueTitle(featured)}><Play /> Continue · {featured.kind === "anime" ? "Ep" : "Ch"} {(lib.get(featured.id)?.progress ?? 0) + 1}</Button>
             <Button variant="glass" asChild><Link to="/title/$id" params={{ id: featured.id }}><Info /> Details</Link></Button>
           </div>
         </div>
       </section>
+
+      {hiddenCount > 0 && (
+        <p className="rounded-xl border bg-surface px-4 py-3 text-sm text-muted-foreground">
+          {hiddenCount} titles are hidden by your content filter ({prefs.contentLevel === "all" ? "All ages" : prefs.contentLevel}).{" "}
+          <Link to="/settings" hash="safety" className="text-primary underline">Change in settings</Link>
+        </p>
+      )}
 
       <section aria-label="Continue watching and reading" className="space-y-3">
         <div>

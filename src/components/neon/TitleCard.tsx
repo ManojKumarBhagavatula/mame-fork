@@ -4,6 +4,8 @@ import type { Title } from "@/lib/catalog";
 import { useLibrary } from "@/lib/library-store";
 import { progressPct, statusLabel } from "@/lib/library-rules";
 import { Poster } from "./Poster";
+import { RatingBadge } from "./RatingBadge";
+import { usePrefs } from "@/lib/preferences";
 import { Progress } from "@/components/ui/progress";
 
 export function TitleCard({ title }: { title: Title }) {
@@ -15,6 +17,7 @@ export function TitleCard({ title }: { title: Title }) {
       <Link to="/title/$id" params={{ id: title.id }} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Poster title={title} className="aspect-[2/3] transition duration-300 group-hover:-translate-y-1 group-hover:glow-cyan" />
       </Link>
+      <RatingBadge title={title} className="pointer-events-none absolute left-2 top-2" />
       <div className="absolute right-2 top-2 flex flex-col gap-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition">
         <button
           type="button"
@@ -50,7 +53,8 @@ export function TitleCard({ title }: { title: Title }) {
   );
 }
 
-export function Rail({ heading, kicker, items, empty }: { heading: string; kicker?: string; items: Title[]; empty?: string }) {
+export function Rail({ heading, kicker, items: raw, empty }: { heading: string; kicker?: string; items: Title[]; empty?: string }) {
+  const items = usePrefs().visible(raw);
   return (
     <section className="space-y-3" aria-label={heading}>
       <div>

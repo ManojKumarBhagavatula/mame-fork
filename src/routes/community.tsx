@@ -5,16 +5,17 @@ import { toast } from "sonner";
 import { CATALOG } from "@/lib/catalog";
 import { DemoTag, PageHeader } from "@/components/neon/AppShell";
 import { Button } from "@/components/ui/button";
+import { usePrefs } from "@/lib/preferences";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/community")({
   head: () => ({
     meta: [
-      { title: "Community — NEONVERSE" },
-      { name: "description", content: "Reviews, ratings and activity from the NEONVERSE community (demo preview)." },
-      { property: "og:title", content: "Community — NEONVERSE" },
-      { property: "og:description", content: "Reviews, ratings and activity from the NEONVERSE community (demo preview)." },
+      { title: "Community — MAME" },
+      { name: "description", content: "Reviews, ratings and activity from the MAME community (demo preview)." },
+      { property: "og:title", content: "Community — MAME" },
+      { property: "og:description", content: "Reviews, ratings and activity from the MAME community (demo preview)." },
     ],
   }),
   component: Community,
@@ -34,8 +35,9 @@ const ACTIVITY = [
 ];
 
 function Community() {
+  const { allowed, visible } = usePrefs();
   const [reviews, setReviews] = useState(SEED);
-  const [titleId, setTitleId] = useState("frieren");
+  const [titleId, setTitleId] = useState("bocchi");
   const [rating, setRating] = useState(8);
   const [body, setBody] = useState("");
   const submit = (e: FormEvent) => {
@@ -55,7 +57,7 @@ function Community() {
             <div className="flex flex-wrap gap-2">
               <Select value={titleId} onValueChange={setTitleId}>
                 <SelectTrigger className="w-60" aria-label="Title"><SelectValue /></SelectTrigger>
-                <SelectContent>{CATALOG.map((t) => <SelectItem key={t.id} value={t.id}>{t.title} ({t.kind})</SelectItem>)}</SelectContent>
+                <SelectContent>{visible(CATALOG).map((t) => <SelectItem key={t.id} value={t.id}>{t.title} ({t.kind})</SelectItem>)}</SelectContent>
               </Select>
               <div className="flex items-center gap-0.5" role="radiogroup" aria-label="Rating">
                 {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
@@ -70,6 +72,7 @@ function Community() {
           </form>
           {reviews.map((r) => {
             const t = CATALOG.find((x) => x.id === r.titleId)!;
+            if (!allowed(t)) return null;
             return (
               <article key={r.id} className="rounded-xl border bg-card/50 p-4">
                 <div className="flex items-center justify-between text-sm">

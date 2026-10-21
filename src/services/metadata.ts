@@ -33,7 +33,7 @@ export interface MediaProvider {
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const demoProvider: MetadataProvider = {
-  name: "NEONVERSE demo catalog",
+  name: "MAME demo catalog",
   isDemo: true,
   async list() {
     return CATALOG;
