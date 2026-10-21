@@ -1,0 +1,10 @@
+{
+  "name": "NEONVERSE",
+  "short_name": "NEONVERSE",
+  "description": "Anime & manga discovery and progress tracking",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0f1c",
+  "theme_color": "#0d0f1c",
+  "icons": [{ "src": "/favicon.ico", "sizes": "64x64", "type": "image/x-icon" }]
+}
