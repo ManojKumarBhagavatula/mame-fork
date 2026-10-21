@@ -25,10 +25,10 @@ const PrefsContext = createContext<Ctx | null>(null);
 function applyToDocument(p: Prefs, systemDark: boolean) {
   const d = document.documentElement;
   const dark = p.mode === "dark" || (p.mode === "system" && systemDark);
-  d.dataset.mode = dark ? "dark" : "light";
+  d.dataset["mode"] = dark ? "dark" : "light";
   d.classList.toggle("dark", dark);
-  d.dataset.accent = p.accent;
-  d.dataset.motion = p.motion;
+  d.dataset["accent"] = p.accent;
+  d.dataset["motion"] = p.motion;
   return dark;
 }
 
