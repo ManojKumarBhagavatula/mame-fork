@@ -15,6 +15,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LibraryProvider } from "@/lib/library-store";
 import { AppShell } from "@/components/neon/AppShell";
 import { Toaster } from "@/components/ui/sonner";
+import { PreferencesProvider, usePrefs } from "@/lib/preferences";
+import { PREPAINT_SCRIPT } from "@/lib/preferences-defaults";
+import { Onboarding } from "@/components/brand/Onboarding";
 
 function NotFoundComponent() {
   return (
@@ -65,7 +68,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800;900&display=swap" },
@@ -79,8 +82,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" data-mode="dark" data-accent="cyan" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: PREPAINT_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
@@ -96,11 +100,19 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LibraryProvider>
-        <AppShell>
-          <Outlet />
-        </AppShell>
-        <Toaster theme="dark" position="top-center" richColors />
+        <PreferencesProvider>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+          <Onboarding />
+          <ThemedToaster />
+        </PreferencesProvider>
       </LibraryProvider>
     </QueryClientProvider>
   );
+}
+
+function ThemedToaster() {
+  const { resolvedMode } = usePrefs();
+  return <Toaster theme={resolvedMode} position="top-center" richColors />;
 }
