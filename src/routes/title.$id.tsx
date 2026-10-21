@@ -8,7 +8,6 @@ import { ProgressControl, StatusSelect } from "@/components/neon/ProgressControl
 import { DemoTag } from "@/components/neon/AppShell";
 import { Rail } from "@/components/neon/TitleCard";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/title/$id")({
   loader: async ({ params }) => {
@@ -52,7 +51,7 @@ function Details() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {t.genres.map((g) => (
-              <Badge key={g} variant="outline" asChild><Link to="/search" search={{ genre: g }}>{g}</Link></Badge>
+              <Link key={g} to="/search" search={{ genre: g }} className="rounded-full border px-2.5 py-0.5 text-xs hover:border-primary hover:text-primary">{g}</Link>
             ))}
             <span className="ml-1 flex items-center gap-1 text-sm"><Star className="h-4 w-4 fill-warning text-warning" />{t.demoScore.toFixed(1)}</span>
             <DemoTag>Sample score</DemoTag>
