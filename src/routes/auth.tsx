@@ -53,7 +53,7 @@ function AuthPage() {
   return (
     <div className="mx-auto max-w-sm space-y-6 py-8">
       <div className="text-center">
-        <h1 className="text-3xl font-black text-neon">Sync your verse</h1>
+        <h1 className="text-3xl font-black text-neon">Sync your MAME library</h1>
         <p className="mt-2 text-sm text-muted-foreground">Sign in to save progress to your account. Without an account, your library stays on this device only.</p>
       </div>
       {sent ? (

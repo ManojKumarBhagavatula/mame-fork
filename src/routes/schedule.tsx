@@ -5,6 +5,8 @@ import { useLibrary } from "@/lib/library-store";
 import { DemoTag, PageHeader } from "@/components/neon/AppShell";
 import { Poster } from "@/components/neon/Poster";
 import { Button } from "@/components/ui/button";
+import { usePrefs } from "@/lib/preferences";
+import { RatingBadge } from "@/components/neon/RatingBadge";
 
 export const Route = createFileRoute("/schedule")({
   head: () => ({
@@ -25,7 +27,8 @@ function Schedule() {
   const today = DAYS[(new Date().getDay() + 6) % 7] ?? "Mon";
   const [day, setDay] = useState<Weekday>(today);
   const lib = useLibrary();
-  const items = CATALOG.filter((t) => t.airsOn === day);
+  const { visible } = usePrefs();
+  const items = visible(CATALOG.filter((t) => t.airsOn === day));
   return (
     <div>
       <PageHeader kicker="This week" title="New releases"><DemoTag>Seeded schedule — not live</DemoTag></PageHeader>
@@ -49,7 +52,7 @@ function Schedule() {
                 <Link to="/title/$id" params={{ id: t.id }} className="w-12 shrink-0"><Poster title={t} size="sm" className="aspect-[2/3]" /></Link>
                 <div className="min-w-0 flex-1">
                   <Link to="/title/$id" params={{ id: t.id }} className="block truncate font-semibold hover:text-primary">{t.title}</Link>
-                  <p className="text-xs text-muted-foreground">{t.kind === "anime" ? "New episode" : "New chapter"} · {t.status}</p>
+                  <p className="flex items-center gap-2 text-xs text-muted-foreground"><RatingBadge title={t} />{t.kind === "anime" ? "New episode" : "New chapter"} · {t.status}</p>
                 </div>
                 {e ? <span className="label-mono text-primary">Tracking</span> : <Button size="sm" variant="outline" onClick={() => lib.add(t)}>Track</Button>}
               </li>

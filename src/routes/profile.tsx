@@ -47,7 +47,7 @@ function Profile() {
 
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Account" title={lib.user?.email ?? "Guest explorer"} />
+      <PageHeader kicker="Account" title={lib.user?.email ?? "Guest player"} />
       <section className="rounded-xl border bg-card/70 p-5">
         <div className="flex flex-wrap items-center gap-3">
           {lib.mode === "cloud" ? <Cloud className="h-6 w-6 text-primary" /> : <HardDrive className="h-6 w-6 text-warning" />}
@@ -70,6 +70,7 @@ function Profile() {
         <p>Metadata: <span className="text-muted-foreground">{metadata.name}{metadata.isDemo && " (sample data)"}</span></p>
         <p>Streaming / reading: <span className="text-muted-foreground">No licensed provider connected</span></p>
         <p>Android: <span className="text-muted-foreground">Installable web app manifest included; native packaging not done yet</span></p>
+        <Button variant="outline" size="sm" className="mt-2 mr-2" asChild><Link to="/settings">Appearance & content settings</Link></Button>
         {!lib.user && <Button variant="ghost" size="sm" className="mt-2" onClick={resetDemo}>Reset demo library</Button>}
       </section>
     </div>

@@ -10,6 +10,7 @@ import { ProgressControl, StatusSelect } from "@/components/neon/ProgressControl
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePrefs } from "@/lib/preferences";
 
 export const Route = createFileRoute("/library")({
   head: () => ({
@@ -27,7 +28,13 @@ function LibraryPage() {
   const lib = useLibrary();
   const [kind, setKind] = useState<Kind>("anime");
   const [status, setStatus] = useState<LibStatus | "favorites">("watching");
-  const entries = Object.values(lib.entries).filter((e) => e.kind === kind);
+  const { allowed } = usePrefs();
+  const all = Object.values(lib.entries).filter((e) => e.kind === kind);
+  const entries = all.filter((e) => {
+    const t = CATALOG.find((x) => x.id === e.titleId);
+    return t && allowed(t);
+  });
+  const hidden = all.length - entries.length;
   const shown = entries
     .filter((e) => (status === "favorites" ? e.favorite : e.status === status))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -54,6 +61,11 @@ function LibraryPage() {
         </button>
       </div>
 
+      {hidden > 0 && (
+        <p className="mb-3 text-sm text-muted-foreground">
+          {hidden} saved {kind} hidden by your content filter (still saved). <Link to="/settings" hash="safety" className="text-primary underline">Adjust filter</Link>
+        </p>
+      )}
       {lib.loading ? (
         <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-32 rounded-xl" />)}</div>
       ) : shown.length === 0 ? (

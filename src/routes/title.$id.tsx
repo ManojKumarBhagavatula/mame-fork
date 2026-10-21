@@ -8,6 +8,10 @@ import { ProgressControl, StatusSelect } from "@/components/neon/ProgressControl
 import { DemoTag } from "@/components/neon/AppShell";
 import { Rail } from "@/components/neon/TitleCard";
 import { Button } from "@/components/ui/button";
+import { usePrefs } from "@/lib/preferences";
+import { RatingBadge, ContentWarnings } from "@/components/neon/RatingBadge";
+import { LEVEL_LABEL } from "@/lib/content-rating";
+import { ShieldAlert } from "lucide-react";
 
 export const Route = createFileRoute("/title/$id")({
   loader: async ({ params }) => {
@@ -32,6 +36,19 @@ function Details() {
   const t = Route.useLoaderData();
   const lib = useLibrary();
   const entry = lib.get(t.id);
+  const { allowed, prefs } = usePrefs();
+  if (!allowed(t)) {
+    return (
+      <div className="mx-auto max-w-md space-y-4 rounded-2xl border bg-card/70 p-8 text-center">
+        <ShieldAlert className="mx-auto h-10 w-10 text-magenta" />
+        <h1 className="text-xl font-bold">Hidden by your content filter</h1>
+        <p className="text-sm text-muted-foreground">
+          This title has a sample rating of {LEVEL_LABEL[t.rating]}. Your filter is set to {LEVEL_LABEL[prefs.contentLevel]}.
+        </p>
+        <Button variant="outline" asChild><Link to="/settings" hash="safety">Content settings</Link></Button>
+      </div>
+    );
+  }
   const related = CATALOG.filter((x) => x.id !== t.id && x.genres.some((g) => t.genres.includes(g))).slice(0, 10);
   const meta: [string, string][] = [
     ["Format", t.format],
@@ -55,7 +72,9 @@ function Details() {
             ))}
             <span className="ml-1 flex items-center gap-1 text-sm"><Star className="h-4 w-4 fill-warning text-warning" />{t.demoScore.toFixed(1)}</span>
             <DemoTag>Sample score</DemoTag>
+            <RatingBadge title={t} full />
           </div>
+          <ContentWarnings title={t} />
           <p className="max-w-2xl text-muted-foreground">{t.synopsis}</p>
           <dl className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-5">
             {meta.map(([k, v]) => (
