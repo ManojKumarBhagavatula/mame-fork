@@ -10,6 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { usePrefs } from "@/lib/preferences";
+import { Link } from "@tanstack/react-router";
+import { CATALOG } from "@/lib/catalog";
 
 type S = { q?: string | undefined; kind?: "anime" | "manga" | undefined; genre?: string | undefined; status?: string | undefined; format?: string | undefined };
 
@@ -49,10 +52,13 @@ function SearchPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/search" });
   const set = (patch: Partial<S>) => navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { visible } = usePrefs();
+  const { data: raw, isLoading, isError, refetch } = useQuery({
     queryKey: ["search", search],
     queryFn: () => metadata.search(search),
   });
+  const data = raw ? visible(raw) : raw;
+  const hidden = raw && data ? raw.length - data.length : 0;
 
   return (
     <div>
@@ -85,11 +91,14 @@ function SearchPage() {
           <p>Search failed.</p>
           <Button className="mt-3" variant="outline" onClick={() => refetch()}>Retry</Button>
         </div>
-      ) : data!.length === 0 ? (
+      ) : (
+        <>
+        {hidden > 0 && <p className="mb-3 text-sm text-muted-foreground">{hidden} result{hidden > 1 ? "s" : ""} hidden by your content filter. <Link to="/settings" hash="safety" className="text-primary underline">Adjust filter</Link></p>}
+        {data!.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-12 text-center text-muted-foreground">
           <SearchX className="h-10 w-10 text-magenta" />
           <p className="font-semibold text-foreground">No titles match</p>
-          <p className="text-sm">Try fewer filters. The demo catalog only has {17} titles.</p>
+          <p className="text-sm">Try fewer filters. The demo catalog only has {CATALOG.length} titles.</p>
         </div>
       ) : (
         <>
@@ -97,6 +106,8 @@ function SearchPage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
             {data!.map((t) => <TitleCard key={t.id} title={t} />)}
           </div>
+        </>
+      )}
         </>
       )}
     </div>

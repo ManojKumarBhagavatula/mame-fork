@@ -1,5 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Home, Search, Library, CalendarDays, Users, UserRound, Cloud, HardDrive } from "lucide-react";
+import { Home, Search, Library, CalendarDays, Users, UserRound, Cloud, HardDrive, Settings, ShieldCheck } from "lucide-react";
+import { MameLogo } from "@/components/brand/MameLogo";
+import { usePrefs } from "@/lib/preferences";
+import { LEVEL_SHORT } from "@/lib/content-rating";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useLibrary } from "@/lib/library-store";
 import { Input } from "@/components/ui/input";
@@ -11,13 +14,22 @@ const NAV = [
   { to: "/schedule", label: "Schedule", icon: CalendarDays },
   { to: "/community", label: "Community", icon: Users },
   { to: "/profile", label: "Profile", icon: UserRound },
+  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2 font-display text-lg font-black tracking-tight">
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-neon text-primary-foreground glow-cyan">N</span>
-      <span className="text-neon">MAME</span>
+    <Link to="/" aria-label="MAME home" className="rounded-lg">
+      <MameLogo />
+    </Link>
+  );
+}
+
+function FilterBadge() {
+  const { prefs } = usePrefs();
+  return (
+    <Link to="/settings" hash="safety" className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 label-mono text-muted-foreground hover:text-foreground" title="Content filter">
+      <ShieldCheck className="h-3 w-3 text-primary" /> Filter {LEVEL_SHORT[prefs.contentLevel]}
     </Link>
   );
 }
@@ -68,13 +80,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search anime & manga…" aria-label="Search titles" className="pl-9 bg-surface" />
         </form>
-        <div className="hidden sm:block md:ml-auto"><SyncBadge /></div>
+        <div className="hidden items-center gap-2 sm:flex md:ml-auto"><FilterBadge /><SyncBadge /></div>
       </header>
 
       <main id="main" className="px-4 pb-28 pt-6 md:px-8 md:pb-12">{children}</main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background/90 backdrop-blur-xl md:hidden" aria-label="Mobile">
-        {NAV.filter((n) => n.to !== "/community").map(({ to, label, icon: Icon }) => (
+        {NAV.filter((n) => n.to !== "/community" && n.to !== "/profile").map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to} activeOptions={{ exact: to === "/" }} className="flex flex-col items-center gap-1 py-2.5 text-[0.65rem] text-muted-foreground data-[status=active]:text-primary">
             <Icon className="h-5 w-5" />{label}
           </Link>
