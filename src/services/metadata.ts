@@ -1,4 +1,4 @@
-import { CATALOG, type Kind, type Title } from "@/lib/catalog";
+import { CATALOG, CATALOG_BY_ID, type Kind, type Title } from "@/lib/catalog";
 
 /**
  * Metadata provider abstraction. Swap DemoProvider for a licensed provider
@@ -25,6 +25,10 @@ export interface MediaSource {
   name: string;
   url: string;
   licensed: true;
+  /** Adaptive manifest type when the provider exposes one; plain links open the official service. */
+  protocol?: "hls" | "dash" | "external" | undefined;
+  /** Renditions the provider actually offers — the player never upscales or invents rungs. */
+  renditions?: import("@/lib/playback").Rendition[] | undefined;
 }
 export interface MediaProvider {
   sourcesFor(titleId: string): Promise<MediaSource[]>;
@@ -39,7 +43,7 @@ export const demoProvider: MetadataProvider = {
     return CATALOG;
   },
   async get(id) {
-    return CATALOG.find((t) => t.id === id) ?? null;
+    return CATALOG_BY_ID.get(id) ?? null;
   },
   async search({ q, kind, genre, status, format }) {
     await delay(250);

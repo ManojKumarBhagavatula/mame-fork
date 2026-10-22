@@ -61,3 +61,6 @@ export const CATALOG: Title[] = [
 export const OPEN_ENDED_DEFAULT = 999;
 export const maxUnits = (t: Title) => t.units ?? OPEN_ENDED_DEFAULT;
 export const unitLabel = (k: Kind) => (k === "anime" ? "Episode" : "Chapter");
+
+/** O(1) lookup — avoids repeated CATALOG.find() scans on every render. */
+export const CATALOG_BY_ID: ReadonlyMap<string, Title> = new Map(CATALOG.map((t) => [t.id, t]));

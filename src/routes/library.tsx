@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Heart, Trash2 } from "lucide-react";
-import { CATALOG, type Kind } from "@/lib/catalog";
+import { CATALOG_BY_ID, type Kind } from "@/lib/catalog";
 import { useLibrary } from "@/lib/library-store";
 import { STATUS_OPTIONS, type LibStatus } from "@/lib/library-rules";
 import { PageHeader } from "@/components/neon/AppShell";
@@ -31,7 +31,7 @@ function LibraryPage() {
   const { allowed } = usePrefs();
   const all = Object.values(lib.entries).filter((e) => e.kind === kind);
   const entries = all.filter((e) => {
-    const t = CATALOG.find((x) => x.id === e.titleId);
+    const t = CATALOG_BY_ID.get(e.titleId);
     return t && allowed(t);
   });
   const hidden = all.length - entries.length;
@@ -76,7 +76,7 @@ function LibraryPage() {
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {shown.map((e) => {
-            const t = CATALOG.find((x) => x.id === e.titleId);
+            const t = CATALOG_BY_ID.get(e.titleId);
             if (!t) return null;
             return (
               <li key={e.titleId} className="flex gap-4 rounded-xl border bg-card/70 p-3">
