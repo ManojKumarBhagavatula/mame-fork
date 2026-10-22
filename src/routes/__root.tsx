@@ -57,7 +57,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#0d0f1c" },
+      { name: "theme-color", content: "#141a16" },
       { title: "MAME — Anime & Manga Tracker" },
       { name: "description", content: "Discover, track and continue anime and manga in one neon-lit library." },
       { property: "og:title", content: "MAME — Anime & Manga Tracker" },
@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark" data-mode="dark" data-accent="cyan" suppressHydrationWarning>
+    <html lang="en" className="dark" data-mode="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREPAINT_SCRIPT }} />
         <HeadContent />

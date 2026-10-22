@@ -60,15 +60,15 @@
   /* mode lightness (overridden by [data-mode=light]) */
   --pl: 0.86; --ml: 0.68; --vl: 0.66;
 
-  --background: oklch(0.13 0.025 270);
-  --foreground: oklch(0.96 0.01 250);
-  --surface: oklch(0.17 0.03 270);
-  --card: oklch(0.18 0.03 270);
+  --background: #141a16;
+  --foreground: #e8f0ea;
+  --surface: #202722;
+  --card: #202722;
   --card-foreground: var(--foreground);
-  --popover: oklch(0.17 0.03 270);
+  --popover: #202722;
   --popover-foreground: var(--foreground);
-  --primary: oklch(var(--pl) 0.16 var(--h1));
-  --primary-foreground: oklch(0.15 0.03 260);
+  --primary: #20c878;
+  --primary-foreground: #0b0f0c;
   --magenta: oklch(var(--ml) 0.25 var(--h2));
   --magenta-foreground: oklch(0.98 0.01 350);
   --violet: oklch(var(--vl) 0.22 var(--h3));
@@ -81,8 +81,8 @@
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.65 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.3 0.04 270 / 70%);
-  --input: oklch(0.3 0.04 270);
+  --border: #34403a;
+  --input: #34403a;
   --ring: var(--primary);
   --chart-1: var(--primary);
   --chart-2: var(--magenta);
@@ -103,10 +103,6 @@
   --glow-magenta: 0 0 0 1px color-mix(in oklab, var(--magenta) 45%, transparent), 0 8px 30px -8px color-mix(in oklab, var(--magenta) 55%, transparent);
 }
 
-[data-accent="violet"] { --h1: 295; --h2: 340; --h3: 250; }
-[data-accent="sakura"] { --h1: 350; --h2: 320; --h3: 15; }
-[data-accent="lime"] { --h1: 135; --h2: 190; --h3: 100; }
-[data-accent="ember"] { --h1: 55; --h2: 25; --h3: 85; }
 
 [data-mode="light"] {
   --pl: 0.5; --ml: 0.55; --vl: 0.5;

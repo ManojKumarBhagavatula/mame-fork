@@ -3,7 +3,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLibrary } from "@/lib/library-store";
 import { hashPin, isAllowed, type RatingLevel } from "@/lib/content-rating";
-import { DEFAULT_PREFS, PREFS_KEY, type Prefs } from "@/lib/preferences-defaults";
+import { DEFAULT_PREFS, PREFS_KEY, THEME_VARS_KEY, type Prefs } from "@/lib/preferences-defaults";
+import { DEFAULT_PALETTE, sanitizePalette, themeVars, type Palette } from "@/lib/theme";
 import type { Title } from "@/lib/catalog";
 
 interface Ctx {
@@ -11,7 +12,11 @@ interface Ctx {
   hydrated: boolean;
   resolvedMode: "dark" | "light";
   synced: boolean;
-  update: (patch: Partial<Omit<Prefs, "contentLevel" | "pinHash">>) => void;
+  /** "saved" after a successful account save; "local" when saved on device only; "error" when the account save failed. */
+  saveState: "idle" | "saving" | "saved" | "local" | "error";
+  setPalette: (p: Palette) => void;
+  resetAppearance: () => void;
+  update: (patch: Partial<Omit<Prefs, "contentLevel" | "pinHash" | "palette">>) => void;
   /** Returns false if PIN is set and wrong. */
   setContentLevel: (level: RatingLevel, pin?: string) => Promise<boolean>;
   setPin: (pin: string | null, currentPin?: string) => Promise<boolean>;
@@ -27,8 +32,12 @@ function applyToDocument(p: Prefs, systemDark: boolean) {
   const dark = p.mode === "dark" || (p.mode === "system" && systemDark);
   d.dataset["mode"] = dark ? "dark" : "light";
   d.classList.toggle("dark", dark);
-  d.dataset["accent"] = p.accent;
   d.dataset["motion"] = p.motion;
+  const vars = themeVars(p.palette, dark ? "dark" : "light");
+  for (const [k, v] of Object.entries(vars)) d.style.setProperty(k, v);
+  try {
+    localStorage.setItem(THEME_VARS_KEY, JSON.stringify({ dark: themeVars(p.palette, "dark"), light: themeVars(p.palette, "light") }));
+  } catch { /* storage full or blocked */ }
   return dark;
 }
 
@@ -38,12 +47,17 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [systemDark, setSystemDark] = useState(true);
   const [synced, setSynced] = useState(false);
+  const [saveState, setSaveState] = useState<Ctx["saveState"]>("idle");
   const skipNextUpload = useRef(false);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(PREFS_KEY);
-      if (raw) setPrefs({ ...DEFAULT_PREFS, ...JSON.parse(raw) });
+      if (raw) {
+        const stored = JSON.parse(raw) as Partial<Prefs> & { accent?: unknown };
+        // Legacy neon prefs had `accent` ids and no palette: migrate to MAME Green.
+        setPrefs({ ...DEFAULT_PREFS, ...stored, palette: sanitizePalette(stored.palette) });
+      }
     } catch {
       /* ignore corrupt prefs */
     }
@@ -69,7 +83,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     }
     supabase
       .from("user_preferences")
-      .select("theme_mode,accent,motion,content_level,region")
+      .select("theme_mode,accent,motion,content_level,region,palette")
       .eq("user_id", user.id)
       .maybeSingle()
       .then(({ data, error }) => {
@@ -80,7 +94,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
           setPrefs((p) => ({
             ...p,
             mode: data.theme_mode as Prefs["mode"],
-            accent: data.accent as Prefs["accent"],
+            palette: data.palette ? sanitizePalette(data.palette) : p.palette,
             motion: data.motion as Prefs["motion"],
             contentLevel: data.content_level as RatingLevel,
             region: data.region as Prefs["region"],
@@ -95,16 +109,21 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       skipNextUpload.current = false;
       return;
     }
+    setSaveState("saving");
+    const t = setTimeout(() => {
     void supabase.from("user_preferences").upsert({
       user_id: user.id,
       theme_mode: prefs.mode,
-      accent: prefs.accent,
+      accent: prefs.palette.preset,
+      palette: prefs.palette as never,
       motion: prefs.motion,
       content_level: prefs.contentLevel,
       region: prefs.region,
       updated_at: new Date().toISOString(),
-    });
-  }, [prefs.mode, prefs.accent, prefs.motion, prefs.contentLevel, prefs.region, user, synced]);
+    }).then(({ error }) => setSaveState(error ? "error" : "saved"));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [prefs.mode, prefs.palette, prefs.motion, prefs.contentLevel, prefs.region, user, synced]);
 
   const verifyPin = useCallback(async (pin: string) => !prefs.pinHash || (await hashPin(pin)) === prefs.pinHash, [prefs.pinHash]);
 
@@ -115,7 +134,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       hydrated,
       synced,
       resolvedMode: prefs.mode === "dark" || (prefs.mode === "system" && systemDark) ? "dark" : "light",
+      saveState: user && synced ? saveState : "local",
       update: (patch) => setPrefs((p) => ({ ...p, ...patch })),
+      setPalette: (palette) => setPrefs((p) => ({ ...p, palette: sanitizePalette(palette) })),
+      resetAppearance: () => setPrefs((p) => ({ ...p, mode: DEFAULT_PREFS.mode, palette: DEFAULT_PALETTE })),
       setContentLevel: async (level, pin) => {
         if (prefs.pinHash && !(await verifyPin(pin ?? ""))) return false;
         setPrefs((p) => ({ ...p, contentLevel: level }));
@@ -132,7 +154,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       allowed,
       visible: (list) => list.filter(allowed),
     };
-  }, [prefs, hydrated, systemDark, synced, verifyPin]);
+  }, [prefs, hydrated, systemDark, synced, verifyPin, saveState, user]);
 
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;
 }
