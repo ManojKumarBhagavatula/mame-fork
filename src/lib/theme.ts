@@ -20,7 +20,7 @@ const HEX_RE = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 export function normalizeHex(input: string): string | null {
   const m = HEX_RE.exec(input.trim());
   if (!m) return null;
-  let h = m[1].toLowerCase();
+  let h = (m[1] ?? "").toLowerCase();
   if (h.length === 3) h = h.split("").map((c) => c + c).join("");
   return `#${h}`;
 }
@@ -31,14 +31,17 @@ function rgb(hex: string): [number, number, number] {
   return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
 }
 export function luminance(hex: string) {
-  const [r, g, b] = rgb(hex).map((v) => {
+  const lin = (v: number) => {
     const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
+  };
+  const [R, G, B] = rgb(hex);
+  const r = lin(R), g = lin(G), b = lin(B);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 export function contrastRatio(a: string, b: string) {
-  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  const la = luminance(a), lb = luminance(b);
+  const x = Math.max(la, lb), y = Math.min(la, lb);
   return (x + 0.05) / (y + 0.05);
 }
 /** Near-black or white, whichever reads better on the given colour. */
@@ -48,7 +51,7 @@ export function readableOn(bg: string) {
 }
 function mixHex(a: string, b: string, t: number) {
   const A = rgb(a), B = rgb(b);
-  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  return "#" + A.map((v, i) => Math.round(v + ((B[i] ?? 0) - v) * t).toString(16).padStart(2, "0")).join("");
 }
 /** Accent nudged until it reaches 3:1 against the background (for text/links using the accent). */
 export function legibleAccent(accent: string, bg: string) {
@@ -78,7 +81,7 @@ export const PRESETS: { id: PresetId; name: string; accent: string; dark: Neutra
 ];
 
 export function presetPalette(id: PresetId): Palette {
-  const p = PRESETS.find((x) => x.id === id) ?? PRESETS[0];
+  const p = PRESETS.find((x) => x.id === id) ?? PRESETS[0]!;
   return { preset: p.id, accent: p.accent, dark: { ...p.dark }, light: { ...p.light } };
 }
 export const DEFAULT_PALETTE: Palette = presetPalette("mame-green");
@@ -96,14 +99,14 @@ function cleanNeutrals(v: unknown, fallback: Neutrals): Neutrals {
 export function sanitizePalette(v: unknown): Palette {
   if (!v || typeof v !== "object") return presetPalette("mame-green");
   const o = v as Record<string, unknown>;
-  const accent = typeof o.accent === "string" ? normalizeHex(o.accent) : null;
+  const accent = typeof o["accent"] === "string" ? normalizeHex(o["accent"]) : null;
   if (!accent) return presetPalette("mame-green");
-  const known = PRESETS.some((p) => p.id === o.preset);
+  const known = PRESETS.some((p) => p.id === o["preset"]);
   return {
-    preset: known ? (o.preset as PresetId) : "custom",
+    preset: known ? (o["preset"] as PresetId) : "custom",
     accent,
-    dark: cleanNeutrals(o.dark, GREEN_DARK),
-    light: cleanNeutrals(o.light, GREEN_LIGHT),
+    dark: cleanNeutrals(o["dark"], GREEN_DARK),
+    light: cleanNeutrals(o["light"], GREEN_LIGHT),
   };
 }
 
