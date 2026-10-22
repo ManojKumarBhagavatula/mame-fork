@@ -65,6 +65,7 @@ function SearchPage() {
   useEffect(() => setLimit(PAGE), [search.q, search.kind, search.genre, search.status, search.format]);
   // Debounce typing so each keystroke doesn't trigger a URL update + query.
   const [draft, setDraft] = useState(search.q ?? "");
+  useEffect(() => setDraft(search.q ?? ""), [search.q]);
   useEffect(() => {
     const t = setTimeout(() => { if ((draft || undefined) !== search.q) set({ q: draft || undefined }); }, 250);
     return () => clearTimeout(t);
