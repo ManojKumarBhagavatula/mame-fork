@@ -15,6 +15,13 @@
       "when": 1792592509646,
       "tag": "0001_user_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792655950818,
+      "tag": "0002_user_preferences_palette",
+      "breakpoints": true
     }
   ]
 }
