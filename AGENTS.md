@@ -11,3 +11,4 @@
 
 - Title metadata and media sources go through `src/services/metadata.ts` provider interfaces; UI never imports a provider directly. Why: a licensed provider must be swappable.
 - Library state lives in `LibraryProvider` (`src/lib/library-store.tsx`): Cloud table when signed in, localStorage when signed out. Pure progress rules live in `src/lib/library-rules.ts` with tests. Why: one API for demo and synced modes.
+- Playback quality decisions go through `selectRendition` in `src/lib/playback.ts`; low-end detection through `src/lib/device-profile.ts` (both tested). Why: one honest, testable quality policy for any future player.

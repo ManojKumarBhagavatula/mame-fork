@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { SearchX } from "lucide-react";
 import { GENRES } from "@/lib/catalog";
 import { metadata } from "@/services/metadata";
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/search")({
 });
 
 const ALL = "__all";
+const PAGE = 24;
 function FilterSelect({ label, value, options, onChange }: { label: string; value?: string | undefined; options: string[]; onChange: (v?: string) => void }) {
   return (
     <Select value={value ?? ALL} onValueChange={(v) => onChange(v === ALL ? undefined : v)}>
@@ -56,7 +58,18 @@ function SearchPage() {
   const { data: raw, isLoading, isError, refetch } = useQuery({
     queryKey: ["search", search],
     queryFn: () => metadata.search(search),
+    placeholderData: keepPreviousData,
   });
+  // Render results in pages so huge provider result sets don't mount thousands of cards at once.
+  const [limit, setLimit] = useState(PAGE);
+  useEffect(() => setLimit(PAGE), [search.q, search.kind, search.genre, search.status, search.format]);
+  // Debounce typing so each keystroke doesn't trigger a URL update + query.
+  const [draft, setDraft] = useState(search.q ?? "");
+  useEffect(() => setDraft(search.q ?? ""), [search.q]);
+  useEffect(() => {
+    const t = setTimeout(() => { if ((draft || undefined) !== search.q) set({ q: draft || undefined }); }, 250);
+    return () => clearTimeout(t);
+  }, [draft]); // eslint-disable-line react-hooks/exhaustive-deps
   const data = raw ? visible(raw) : raw;
   const hidden = raw && data ? raw.length - data.length : 0;
 
@@ -64,7 +77,7 @@ function SearchPage() {
     <div>
       <PageHeader kicker={`Source: ${metadata.name}`} title="Search" />
       <div className="mb-6 space-y-4">
-        <Input defaultValue={search.q} key={search.q} onChange={(e) => set({ q: e.target.value || undefined })} placeholder="Title, Japanese name, or genre…" aria-label="Search query" className="max-w-xl bg-surface" />
+        <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Title, Japanese name, or genre…" aria-label="Search query" className="max-w-xl bg-surface" />
         <div className="flex flex-wrap items-center gap-3">
           <Tabs value={search.kind ?? "all"} onValueChange={(v) => set({ kind: v === "all" ? undefined : (v as S["kind"]) })}>
             <TabsList>
@@ -104,8 +117,13 @@ function SearchPage() {
         <>
           <p className="mb-3 label-mono text-muted-foreground">{data!.length} results</p>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
-            {data!.map((t) => <TitleCard key={t.id} title={t} />)}
+            {data!.slice(0, limit).map((t) => <div key={t.id} className="cv-auto"><TitleCard title={t} /></div>)}
           </div>
+          {data!.length > limit && (
+            <div className="mt-6 flex justify-center">
+              <Button variant="outline" onClick={() => setLimit((l) => l + PAGE)}>Show more ({data!.length - limit} left)</Button>
+            </div>
+          )}
         </>
       )}
         </>

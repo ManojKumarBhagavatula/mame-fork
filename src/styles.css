@@ -219,3 +219,16 @@ html[data-motion="reduce"] *::after {
     scroll-behavior: auto !important;
   }
 }
+
+/* Lite mode (low-end devices / data saver / user choice): drop GPU-heavy effects. */
+html[data-perf="lite"] *,
+html[data-perf="lite"] *::before,
+html[data-perf="lite"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+html[data-perf="lite"] .bg-grid { background-image: none !important; }
+/* Skip layout/paint work for offscreen cards in long grids. */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 320px; }

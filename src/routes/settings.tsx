@@ -7,6 +7,7 @@ import { useLibrary } from "@/lib/library-store";
 import { type MotionPref, type ThemeMode } from "@/lib/preferences-defaults";
 import { isValidPin, LEVEL_LABEL, LEVELS, REGION_HINT, REGION_LABEL, type RatingLevel, type Region } from "@/lib/content-rating";
 import { ThemeStudio } from "@/components/brand/ThemeStudio";
+import { PerformanceSettings } from "@/components/neon/PerformanceSettings";
 import { PageHeader } from "@/components/neon/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -122,6 +123,8 @@ function SettingsPage() {
           </div>
         </div>
       </section>
+
+      <PerformanceSettings />
 
       <section id="safety" aria-labelledby="safety-h" className="scroll-mt-24 space-y-6">
         <div>

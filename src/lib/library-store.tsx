@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { CATALOG, type Title } from "@/lib/catalog";
+import { CATALOG_BY_ID, type Title } from "@/lib/catalog";
 import { activeStatus, clampProgress, continueEntry, type LibEntry, type LibStatus } from "@/lib/library-rules";
 
 const LS_KEY = "neonverse.demo-library.v1";
@@ -28,7 +28,7 @@ const LibraryContext = createContext<Ctx | null>(null);
 const seedDemo = (): Record<string, LibEntry> => {
   const now = new Date().toISOString();
   const mk = (titleId: string, status: LibStatus, progress: number, favorite = false): LibEntry => ({
-    titleId, kind: CATALOG.find((t) => t.id === titleId)!.kind, status, progress, favorite, updatedAt: now,
+    titleId, kind: CATALOG_BY_ID.get(titleId)!.kind, status, progress, favorite, updatedAt: now,
   });
   return {
     frieren: mk("frieren", "watching", 14, true),

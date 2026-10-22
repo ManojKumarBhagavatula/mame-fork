@@ -6,6 +6,7 @@ import { hashPin, isAllowed, type RatingLevel } from "@/lib/content-rating";
 import { DEFAULT_PREFS, PREFS_KEY, THEME_VARS_KEY, type Prefs } from "@/lib/preferences-defaults";
 import { DEFAULT_PALETTE, sanitizePalette, themeVars, type Palette } from "@/lib/theme";
 import type { Title } from "@/lib/catalog";
+import { readDeviceHints, resolveLite } from "@/lib/device-profile";
 
 interface Ctx {
   prefs: Prefs;
@@ -33,6 +34,7 @@ function applyToDocument(p: Prefs, systemDark: boolean) {
   d.dataset["mode"] = dark ? "dark" : "light";
   d.classList.toggle("dark", dark);
   d.dataset["motion"] = p.motion;
+  d.dataset["perf"] = resolveLite(p.performance, readDeviceHints()) ? "lite" : "full";
   const vars = themeVars(p.palette, dark ? "dark" : "light");
   for (const [k, v] of Object.entries(vars)) d.style.setProperty(k, v);
   try {

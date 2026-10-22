@@ -39,8 +39,8 @@ describe("theme rules", () => {
   it("auto-picks readable button text for every preset", () => {
     for (const pr of PRESETS) for (const m of ["dark", "light"] as const) {
       const v = themeVars(sanitizePalette({ ...pr, preset: pr.id }), m);
-      expect(contrastRatio(v["--primary-foreground"], v["--primary"])).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(v["--primary"], pr[m].background)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(v["--primary-foreground"]!, v["--primary"]!)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(v["--primary"]!, pr[m].background)).toBeGreaterThanOrEqual(3);
     }
   });
 });
