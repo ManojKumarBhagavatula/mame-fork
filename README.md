@@ -29,3 +29,11 @@ Anime & manga discovery, library and progress tracking. TanStack Start + React +
 ## Still required for ratings & safety
 - A metadata provider that supplies real ratings and content descriptors per region (set `ratingSource: "provider"`).
 - Server-enforced parental controls (e.g. supervised accounts, filter applied in server queries) if account-level protection is needed.
+
+## Performance & playback (low RAM, smooth playback)
+- Routes are code-split; the onboarding dialog loads only on first visit. The home banner is served as WebP (960/1600 px, 49–110 KB instead of the 266 KB JPEG).
+- Search shows 24 results at a time ("Show more"), with debounced typing; long grids/lists skip offscreen layout (`content-visibility`).
+- Catalog data is cached for 5 minutes with no refetch on window focus, so there's no background polling.
+- Settings → Performance & playback: Effects (Auto/Lite/Full — Auto turns on Lite on ≤4 GB RAM, ≤4 cores, or data saver) and Video quality (Auto, Data saver ≤480p, manual cap). Reduced motion still applies.
+- `src/lib/playback.ts` holds the quality rule (highest rendition the source offers that fits 80% of bandwidth, the screen, and smooth hardware decoding via MediaCapabilities) plus capability detection. **No video plays in this build**: it needs a licensed HLS/DASH provider (e.g. via hls.js/Shaka) plugged into `MediaProvider`. 4K is never promised.
+- Native Android, iOS and TV apps need separate clients (ExoPlayer/AVPlayer/platform DRM); this web app does not produce them.
