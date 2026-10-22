@@ -4,14 +4,13 @@ import { Check, Lock, LockOpen, Monitor, Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { usePrefs } from "@/lib/preferences";
 import { useLibrary } from "@/lib/library-store";
-import { ACCENTS, type MotionPref, type ThemeMode } from "@/lib/preferences-defaults";
+import { type MotionPref, type ThemeMode } from "@/lib/preferences-defaults";
 import { isValidPin, LEVEL_LABEL, LEVELS, REGION_HINT, REGION_LABEL, type RatingLevel, type Region } from "@/lib/content-rating";
-import { MameLogo } from "@/components/brand/MameLogo";
+import { ThemeStudio } from "@/components/brand/ThemeStudio";
 import { PageHeader } from "@/components/neon/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +21,8 @@ export const Route = createFileRoute("/settings")({
       { name: "description", content: "Choose themes, motion, and content filters with an optional PIN lock." },
       { property: "og:title", content: "Appearance & Content Settings — MAME" },
       { property: "og:description", content: "Choose themes, motion, and content filters with an optional PIN lock." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SettingsPage,
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/settings")({
 
 const MODES: { id: ThemeMode; label: string; icon: typeof Sun; note: string }[] = [
   { id: "system", label: "System default", icon: Monitor, note: "Follows your device" },
-  { id: "dark", label: "Dark", icon: Moon, note: "Dedicated dark mode" },
+  { id: "dark", label: "Dark", icon: Moon, note: "Default" },
   { id: "light", label: "Light", icon: Sun, note: "Bright surfaces" },
 ];
 
@@ -105,21 +106,7 @@ function SettingsPage() {
             ))}
           </div>
         </div>
-        <div>
-          <p className="mb-2 label-mono text-muted-foreground">Neon theme</p>
-          <div role="radiogroup" aria-label="Neon theme" className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {ACCENTS.map((a) => (
-              <Choice key={a.id} selected={prefs.accent === a.id} onClick={() => p.update({ accent: a.id })} className="p-3">
-                <div className="mb-2 flex h-10 overflow-hidden rounded-lg" aria-hidden>
-                  {a.hues.map((h, i) => (
-                    <span key={i} className="flex-1" style={{ background: `oklch(${i === 0 ? 0.8 : 0.65} 0.2 ${h})` }} />
-                  ))}
-                </div>
-                <p className="text-sm font-semibold">{a.name}</p>
-              </Choice>
-            ))}
-          </div>
-        </div>
+        <ThemeStudio />
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="motion" className="label-mono text-muted-foreground">Motion</Label>
@@ -132,18 +119,6 @@ function SettingsPage() {
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">Reduce motion stops the logo spin and page animations.</p>
-          </div>
-          <div className="space-y-3 rounded-2xl border bg-card/70 p-5" aria-label="Live preview">
-            <p className="label-mono text-magenta">Live preview</p>
-            <MameLogo />
-            <p className="text-sm text-muted-foreground">Cards, text, borders and glow update instantly.</p>
-            <Progress value={62} className="h-1.5" />
-            <div className="flex flex-wrap gap-2">
-              <Button variant="neon" size="sm">Continue · Ep 8</Button>
-              <Button variant="outline" size="sm">Secondary</Button>
-              <span className="rounded-full border border-magenta/60 px-2 py-0.5 text-xs text-magenta">Accent</span>
-              <span className="rounded-full border border-violet/60 px-2 py-0.5 text-xs text-violet">Violet</span>
-            </div>
           </div>
         </div>
       </section>

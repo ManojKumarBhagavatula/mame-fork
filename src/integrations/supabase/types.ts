@@ -52,6 +52,7 @@ export type Database = {
           accent: string
           content_level: string
           motion: string
+          palette: Json | null
           region: string
           theme_mode: string
           updated_at: string
@@ -61,6 +62,7 @@ export type Database = {
           accent?: string
           content_level?: string
           motion?: string
+          palette?: Json | null
           region?: string
           theme_mode?: string
           updated_at?: string
@@ -70,6 +72,7 @@ export type Database = {
           accent?: string
           content_level?: string
           motion?: string
+          palette?: Json | null
           region?: string
           theme_mode?: string
           updated_at?: string
