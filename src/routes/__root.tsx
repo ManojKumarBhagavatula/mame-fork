@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -17,7 +17,8 @@ import { AppShell } from "@/components/neon/AppShell";
 import { Toaster } from "@/components/ui/sonner";
 import { PreferencesProvider, usePrefs } from "@/lib/preferences";
 import { PREPAINT_SCRIPT } from "@/lib/preferences-defaults";
-import { Onboarding } from "@/components/brand/Onboarding";
+// Onboarding is only needed once per device — load its code on demand.
+const Onboarding = lazy(() => import("@/components/brand/Onboarding").then((m) => ({ default: m.Onboarding })));
 
 function NotFoundComponent() {
   return (
@@ -104,7 +105,7 @@ function RootComponent() {
           <AppShell>
             <Outlet />
           </AppShell>
-          <Onboarding />
+          <LazyOnboarding />
           <ThemedToaster />
         </PreferencesProvider>
       </LibraryProvider>
@@ -115,4 +116,10 @@ function RootComponent() {
 function ThemedToaster() {
   const { resolvedMode } = usePrefs();
   return <Toaster theme={resolvedMode} position="top-center" richColors />;
+}
+
+function LazyOnboarding() {
+  const { prefs, hydrated } = usePrefs();
+  if (!hydrated || prefs.onboarded) return null;
+  return <Suspense fallback={null}><Onboarding /></Suspense>;
 }

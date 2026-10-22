@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Info, Play } from "lucide-react";
 import hero from "@/assets/hero.jpg";
+import hero1600 from "@/assets/hero-1600.webp";
+import hero960 from "@/assets/hero-960.webp";
 import { CATALOG } from "@/lib/catalog";
 import { useLibrary } from "@/lib/library-store";
 import { Rail } from "@/components/neon/TitleCard";
@@ -45,7 +47,10 @@ function Home() {
   return (
     <div className="space-y-10">
       <section className="relative -mx-4 -mt-6 overflow-hidden md:mx-0 md:mt-0 md:rounded-2xl md:border">
-        <img src={hero} alt="" width={1920} height={896} className="absolute inset-0 h-full w-full object-cover" />
+        <picture>
+          <source type="image/webp" srcSet={`${hero960} 960w, ${hero1600} 1600w`} sizes="(min-width: 768px) calc(100vw - 15rem), 100vw" />
+          <img src={hero} alt="" width={1920} height={896} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        </picture>
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
         <div className="relative max-w-xl space-y-4 px-6 py-16 md:px-10 md:py-24 animate-in fade-in slide-in-from-bottom-4 duration-700">
