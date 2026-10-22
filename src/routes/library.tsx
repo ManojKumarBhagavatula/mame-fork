@@ -79,7 +79,7 @@ function LibraryPage() {
             const t = CATALOG_BY_ID.get(e.titleId);
             if (!t) return null;
             return (
-              <li key={e.titleId} className="flex gap-4 rounded-xl border bg-card/70 p-3">
+              <li key={e.titleId} className="cv-auto flex gap-4 rounded-xl border bg-card/70 p-3 [contain-intrinsic-size:auto_150px]">
                 <Link to="/title/$id" params={{ id: t.id }} className="w-20 shrink-0"><Poster title={t} size="sm" className="aspect-[2/3]" /></Link>
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex items-start justify-between gap-2">
